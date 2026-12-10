@@ -124,6 +124,7 @@ namespace WebApi.Controllers
                     return NotFound();
                 }
                 tipoTareaBack = _mapper.Map<TipoTarea>(tipoTareaRequestDto);
+                tipoTareaBack.Id = Id.Value;
                 _tipoTarea.Save(tipoTareaBack);
                 return Ok(tipoTareaBack);
             }

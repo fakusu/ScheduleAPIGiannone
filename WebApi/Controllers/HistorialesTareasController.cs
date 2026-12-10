@@ -126,6 +126,7 @@ namespace WebApi.Controllers
                     return NotFound();
                 }
                 historialTareaBack = _mapper.Map<HistorialTarea>(historialTareaRequestDto);
+                historialTareaBack.Id = Id.Value;
                 _historialTarea.Save(historialTareaBack);
                 return Ok(historialTareaBack);
             }

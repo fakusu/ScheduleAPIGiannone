@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers.Identity
 {
-    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Administrador")]
     [Route("api/[controller]")]
     [ApiController]
     public class RolesController : ControllerBase
@@ -94,7 +94,7 @@ namespace WebApi.Controllers.Identity
 
         [Route("GetById")]
         [HttpGet]
-        public IActionResult GetById(Guid? id)
+        public async Task<IActionResult> GetById(Guid? id)
         {
             try
             {
@@ -102,7 +102,7 @@ namespace WebApi.Controllers.Identity
                 {
                     return BadRequest();
                 }
-                var role = _roleManager.FindByIdAsync(id.Value.ToString());
+                var role = await _roleManager.FindByIdAsync(id.Value.ToString());
                 if (role == null)
                 {
                     return NotFound();

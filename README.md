@@ -72,6 +72,7 @@ You need the .NET 8 SDK (or later), the .NET 8 runtime, and SQL Server or LocalD
 
 Only an `Administrador` can manage roles and assign them to users.
 For tasks, the `Cliente` role can read and the `Administrador` role can also create, edit and delete.
+For goals, each `Cliente` can only see and change their own, and an `Administrador` can access all of them.
 
 ## Tests
 
@@ -79,4 +80,4 @@ For tasks, the `Cliente` role can read and the `Administrador` role can also cre
 dotnet test
 ```
 
-The tests do not need SQL Server. They cover token generation, registration, login, role management, the first administrator, and the permissions and main operations of the tasks endpoints.
+The tests do not need SQL Server. They cover token generation, registration, login, role management, the first administrator, goal ownership, editing on every resource, and the permissions and main operations of the tasks and reminders endpoints.

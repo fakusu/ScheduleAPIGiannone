@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Schedule.Tests;
 
-/// <summary>El mismo test corre una vez por cada recurso de la lista.</summary>
+/// <summary>El mismo test corre una vez por cada controlador que permite editar.</summary>
 public class EditarTests : IDisposable
 {
     private readonly ScheduleApiFactory _api = new();
@@ -14,6 +14,9 @@ public class EditarTests : IDisposable
     [Theory]
     [InlineData("TiposTareas", "nombre")]
     [InlineData("Tareas", "titulo")]
+    [InlineData("Recordatorios", "mensaje")]
+    [InlineData("Recompensas", "nombre")]
+    [InlineData("EstadisticasUsuarios", "totalTareasCompletadas")]
     [InlineData("HistorialesTareas", "valorGanadoXP")]
     [InlineData("MetasUsuarios", "descripcion")]
     public async Task Editar_modifica_el_registro_de_la_url_y_no_crea_otro(string recurso, string campo)
@@ -43,6 +46,9 @@ public class EditarTests : IDisposable
         {
             "TiposTareas" => new { Nombre = texto },
             "Tareas" => new { Titulo = texto, Descripcion = "x", FechaCreacion = fecha, FechaVencimiento = fecha, TipoTareaId = tipoId },
+            "Recordatorios" => new { Mensaje = texto, TareaId = tareaId, FechaRecordatorio = fecha },
+            "Recompensas" => new { Nombre = texto, Descripcion = "x" },
+            "EstadisticasUsuarios" => new { IdUsuario = usuarioId, TotalTareasCompletadas = valor, UltimaConexion = fecha },
             "HistorialesTareas" => new { IdTarea = tareaId, FechaCompletada = fecha, ValorGanadoXP = valor },
             "MetasUsuarios" => new { UsuarioId = usuarioId, Descripcion = texto, FechaInicio = fecha, FechaFin = fecha, CantidadObjetivo = 5 },
             _ => throw new ArgumentException(recurso)

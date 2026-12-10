@@ -126,6 +126,7 @@ namespace WebApi.Controllers
                     return NotFound();
                 }
                 recompensaBack = _mapper.Map<Recompensa>(recompensaRequestDto);
+                recompensaBack.Id = Id.Value;
                 _recompensa.Save(recompensaBack);
                 return Ok(recompensaBack);
             }

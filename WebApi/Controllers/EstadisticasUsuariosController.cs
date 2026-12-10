@@ -125,6 +125,7 @@ namespace WebApi.Controllers
                     return NotFound();
                 }
                 estadisticaUsuarioBack = _mapper.Map<EstadisticaUsuario>(tareaRequestDto);
+                estadisticaUsuarioBack.Id = Id.Value;
                 _estadisticaUsuario.Save(estadisticaUsuarioBack);
                 return Ok(estadisticaUsuarioBack);
             }

@@ -125,6 +125,7 @@ namespace WebApi.Controllers
                     return NotFound();
                 }
                 recordatorioBack = _mapper.Map<Recordatorio>(recordatorioRequestDto);
+                recordatorioBack.Id = Id.Value;
                 _recordatorio.Save(recordatorioBack);
                 return Ok(recordatorioBack);
             }

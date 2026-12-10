@@ -11,8 +11,18 @@ using Repository;
 using Services;
 using Services.AuthServices;
 using System.Text;
+using WebApi.Configurations;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// La clave que firma los tokens no se guarda en el repositorio (ver README).
+// HMAC-SHA512 necesita al menos 64 bytes.
+var jwtSecret = builder.Configuration["JwtConfig:Secret"];
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.ASCII.GetByteCount(jwtSecret) < 64)
+{
+    throw new InvalidOperationException(
+        "Falta configurar JwtConfig:Secret con al menos 64 caracteres. Ver la seccion 'Getting started' del README.");
+}
 
 // Add services to the container.
 
@@ -56,7 +66,7 @@ builder.Services.AddAuthentication(options =>
     options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 }).AddJwtBearer(jwt => {
-    var key = Encoding.ASCII.GetBytes(builder.Configuration["JwtConfig:Secret"]);
+    var key = Encoding.ASCII.GetBytes(jwtSecret);
     jwt.SaveToken = true;
     jwt.TokenValidationParameters = new TokenValidationParameters
     {
@@ -99,7 +109,9 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+await app.CrearAdminInicialAsync();
+
 app.Run();
 
-
-
+// Permite que los tests de integracion levanten la API.
+public partial class Program { }

@@ -126,6 +126,7 @@ namespace WebApi.Controllers
                     return NotFound();
                 }
                 metaUsuarioBack = _mapper.Map<MetaUsuario>(tareaRequestDto);
+                metaUsuarioBack.Id = Id.Value;
                 _metaUsuario.Save(metaUsuarioBack);
                 return Ok(metaUsuarioBack);
             }

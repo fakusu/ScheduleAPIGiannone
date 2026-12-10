@@ -129,6 +129,7 @@ namespace WebApi.Controllers
                     return NotFound();
                 }
                 tareaBack = _mapper.Map<Tarea>(tareaRequestDto);
+                tareaBack.Id = Id.Value;
                 _tarea.Save(tareaBack);
                 return Ok(tareaBack);
             }

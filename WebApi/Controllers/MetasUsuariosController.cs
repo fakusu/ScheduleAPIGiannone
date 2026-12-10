@@ -28,6 +28,13 @@ namespace WebApi.Controllers
             _userManager = userManager;
         }
 
+        private Guid UsuarioActualId => Guid.Parse(User.FindFirst("Id")!.Value);
+
+        private bool EsAdministrador => User.IsInRole("Administrador");
+
+        // Un cliente accede solo a sus metas; un administrador, a todas.
+        private bool PuedeAcceder(MetaUsuario meta) => EsAdministrador || meta.UsuarioId == UsuarioActualId;
+
         [HttpGet]
         [Route("All")]
         [Authorize(Roles = "Administrador, Cliente")]
@@ -42,7 +49,7 @@ namespace WebApi.Controllers
                 {
                     var name = User.FindFirst("name");
                     var a = User.Claims;
-                    return Ok(_mapper.Map<IList<MetaUsuarioResponseDto>>(_metaUsuario.GetAll()));
+                    return Ok(_mapper.Map<IList<MetaUsuarioResponseDto>>(_metaUsuario.GetAll().Where(PuedeAcceder).ToList()));
                 }
                 return Unauthorized();
             }
@@ -72,7 +79,7 @@ namespace WebApi.Controllers
                 {
                     var metaUsuario = _metaUsuario.GetById(Id.Value);
 
-                    if (metaUsuario is null)
+                    if (metaUsuario is null || !PuedeAcceder(metaUsuario))
                         return NotFound("Metas no encontrada.");
 
                     return Ok(_mapper.Map<MetaUsuarioResponseDto>(metaUsuario));
@@ -97,6 +104,12 @@ namespace WebApi.Controllers
                     return BadRequest();
                 }
                 var metaUsuario = _mapper.Map<MetaUsuario>(tareaRequestDto);
+                // Con un Id distinto de 0, Save modificaria una meta existente.
+                metaUsuario.Id = 0;
+                if (!EsAdministrador)
+                {
+                    metaUsuario.UsuarioId = UsuarioActualId;
+                }
                 _metaUsuario.Save(metaUsuario);
                 return Ok(metaUsuario.Id);
             }
@@ -121,14 +134,18 @@ namespace WebApi.Controllers
                     return BadRequest();
                 }
                 MetaUsuario metaUsuarioBack = _metaUsuario.GetById(Id.Value);
-                if (metaUsuarioBack is null)
+                if (metaUsuarioBack is null || !PuedeAcceder(metaUsuarioBack))
                 {
                     return NotFound();
                 }
                 metaUsuarioBack = _mapper.Map<MetaUsuario>(tareaRequestDto);
                 metaUsuarioBack.Id = Id.Value;
+                if (!EsAdministrador)
+                {
+                    metaUsuarioBack.UsuarioId = UsuarioActualId;
+                }
                 _metaUsuario.Save(metaUsuarioBack);
-                return Ok(metaUsuarioBack);
+                return Ok(_mapper.Map<MetaUsuarioResponseDto>(metaUsuarioBack));
             }
             catch (Exception ex)
             {
@@ -149,7 +166,7 @@ namespace WebApi.Controllers
                 }
                 if (!ModelState.IsValid) return BadRequest();
                 MetaUsuario metaUsuarioBack = _metaUsuario.GetById(Id.Value);
-                if (metaUsuarioBack is null)
+                if (metaUsuarioBack is null || !PuedeAcceder(metaUsuarioBack))
                 {
                     return NotFound();
                 }

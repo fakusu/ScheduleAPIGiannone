@@ -84,6 +84,17 @@ public class ScheduleApiFactory : WebApplicationFactory<Program>
         return tipo.Id;
     }
 
+    public int CrearTarea()
+    {
+        var tipoId = CrearTipoTarea();
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DbDataAccess>();
+        var tarea = new Tarea { Titulo = "Estudiar", Descripcion = "Testing", TipoTareaId = tipoId };
+        db.Tareas.Add(tarea);
+        db.SaveChanges();
+        return tarea.Id;
+    }
+
     public async Task<Guid> BuscarUsuarioIdAsync(string email)
     {
         using var scope = Services.CreateScope();

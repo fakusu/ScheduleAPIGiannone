@@ -20,6 +20,7 @@ namespace DataAccess
         public virtual DbSet<EstadisticaUsuario> EstadisticasUsuarios { get; set; }
         public virtual DbSet<MetaUsuario> MetasUsuarios { get; set; }
         public virtual DbSet<Recordatorio> Recordatorios { get; set; }
+        public virtual DbSet<Recompensa> Recompensas { get; set; }
         public DbDataAccess(DbContextOptions<DbDataAccess> options) : base(options) {        }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)=>optionsBuilder.LogTo(Console.WriteLine).EnableDetailedErrors();
         protected override void OnModelCreating(ModelBuilder modelBuilder)

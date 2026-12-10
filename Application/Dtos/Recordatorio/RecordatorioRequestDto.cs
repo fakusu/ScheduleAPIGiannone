@@ -13,8 +13,9 @@ namespace Application.Dtos.Recordatorio
         public int Id { get; set; }
         [StringLength(30)]
         public string Mensaje { get; set; }
-        [StringLength(30)]
         [ForeignKey(nameof(Tarea))]
         public int TareaId { get; set; }
+        [Required]
+        public DateTime? FechaRecordatorio { get; set; }
     }
 }
